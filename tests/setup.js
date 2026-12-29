@@ -9,6 +9,16 @@ process.env.DB_PATH = join(pasta, 'teste.db');
 process.env.GEMINI_API_KEY = 'chave-falsa';
 delete process.env.GEMINI_MODEL;
 
+// Rede externa bloqueada: os testes só acessam os servidores locais.
+const fetchOriginal = globalThis.fetch;
+globalThis.fetch = (recurso, opcoes) => {
+  const { hostname } = new URL(recurso.url ?? recurso);
+  if (hostname !== '127.0.0.1') {
+    return Promise.reject(new Error(`rede externa bloqueada nos testes: ${hostname}`));
+  }
+  return fetchOriginal(recurso, opcoes);
+};
+
 // Nenhum teste chega à API real: o SDK inteiro é substituído.
 globalThis.iaFalsa = vi.fn();
 vi.mock('@google/genai', () => ({

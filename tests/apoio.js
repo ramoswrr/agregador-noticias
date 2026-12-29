@@ -1,11 +1,21 @@
 import http from 'node:http';
-import { getDb, initDb } from '../src/db/database.js';
+import { tmpdir } from 'node:os';
+import { DB_PATH, getDb, initDb } from '../src/db/database.js';
+
+// Os testes apagam tabelas: nunca rodar sobre um banco fora da pasta temporária.
+function exigirBancoTemporario() {
+  if (!DB_PATH.startsWith(tmpdir())) {
+    throw new Error(`banco de teste fora da pasta temporária: ${DB_PATH}`);
+  }
+}
 
 export function prepararBanco() {
+  exigirBancoTemporario();
   initDb();
 }
 
 export function limparBanco() {
+  exigirBancoTemporario();
   getDb().exec('DELETE FROM artigo; DELETE FROM fonte;');
 }
 

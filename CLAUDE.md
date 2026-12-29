@@ -138,6 +138,10 @@ noticias.db     # banco local, criado na inicialização (fora do git)
 - O dia segue `data_publicacao` (UTC). Dia sem artigos retorna lista vazia.
 - Resumos que faltam são gerados na hora, 3 por vez, no máximo 20 por chamada.
   Os demais, e os que falharem, vêm com `resumo: null`.
+- Quem já falhou vai para o fim da fila (memória do processo), para não bloquear os
+  outros. Depois de 60 s nenhuma chamada nova é iniciada.
+- Só falhas da IA viram `resumo: null`; outros erros (ex.: banco) retornam 500.
+- O filtro `tema` só enxerga artigos já classificados: rodar `POST /classificar` antes.
 
 ### Testes (Aula 5)
 
@@ -149,6 +153,8 @@ noticias.db     # banco local, criado na inicialização (fora do git)
   controla a resposta por `globalThis.iaFalsa` (sucesso por padrão; usar
   `mockRejectedValueOnce` ou `mockImplementationOnce` para simular falhas).
 - Cada arquivo `tests/*.test.js` usa seu próprio banco; utilitários em `tests/apoio.js`.
+- Os testes bloqueiam `fetch` fora de `127.0.0.1` e se recusam a apagar um banco
+  que não esteja na pasta temporária.
 
 ## Pendências
 

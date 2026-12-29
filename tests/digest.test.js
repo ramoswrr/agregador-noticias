@@ -1,10 +1,12 @@
 import request from 'supertest';
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { app } from '../src/app.js';
-import { criarArtigo, limparBanco, prepararBanco } from './apoio.js';
+import { getDb } from '../src/db/database.js';
+import { criarArtigo, limparBanco, prepararBanco, rss, servirFeeds } from './apoio.js';
 
 beforeAll(prepararBanco);
 beforeEach(limparBanco);
+afterEach(() => vi.restoreAllMocks());
 
 const digest = (query) => request(app).get('/digest').query(query);
 const data = '2026-08-19';
@@ -55,10 +57,93 @@ describe('digest', () => {
     expect(res.body.artigos.map((a) => a.resumo).sort()).toEqual(['Resumo simulado.', null]);
   });
 
-  it.each([{}, { data: '19/08/2026' }, { data, tema: 'moda' }, { data, x: '1' }])(
-    'responde 422 para %o',
-    async (query) => {
-      expect((await digest(query)).status).toBe(422);
-    },
-  );
+  it('não deixa falhas repetidas bloquearem os demais artigos', async () => {
+    for (let i = 0; i < 25; i++) criarArtigo({ titulo: i >= 5 ? 'ruim' : 'bom' });
+    // Os 20 primeiros da fila sempre falham.
+    globalThis.iaFalsa.mockImplementation(async ({ input }) => {
+      if (input.includes('ruim')) throw new Error('conteúdo rejeitado');
+      return { status: 'completed', output_text: 'ok' };
+    });
+    await digest({ data });
+    const { body } = await digest({ data });
+    expect(body.artigos.filter((a) => a.resumo)).toHaveLength(5);
+  });
+
+  it('gera no máximo 3 resumos ao mesmo tempo', async () => {
+    for (let i = 0; i < 8; i++) criarArtigo();
+    let ativos = 0;
+    let maximo = 0;
+    globalThis.iaFalsa.mockImplementation(async () => {
+      maximo = Math.max(maximo, ++ativos);
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      ativos--;
+      return { status: 'completed', output_text: 'ok' };
+    });
+    await digest({ data });
+    expect(maximo).toBe(3);
+  });
+
+  it('para de iniciar resumos depois de 60 segundos', async () => {
+    for (let i = 0; i < 10; i++) criarArtigo();
+    let agora = 0;
+    vi.spyOn(Date, 'now').mockImplementation(() => agora);
+    globalThis.iaFalsa.mockImplementation(async () => {
+      agora += 25_000;
+      return { status: 'completed', output_text: 'ok' };
+    });
+    const res = await digest({ data });
+    expect(res.status).toBe(200);
+    expect(globalThis.iaFalsa.mock.calls.length).toBeLessThan(10);
+  });
+
+  it('não esconde um erro que não seja da IA', async () => {
+    criarArtigo();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    getDb().exec("CREATE TRIGGER falha BEFORE UPDATE ON artigo BEGIN SELECT RAISE(ABORT, 'disco'); END");
+    const res = await digest({ data });
+    getDb().exec('DROP TRIGGER falha');
+    expect(res.status).toBe(500);
+  });
+
+  it('devolve resumos nulos sem a chave', async () => {
+    criarArtigo();
+    vi.stubEnv('GEMINI_API_KEY', '');
+    const res = await digest({ data });
+    vi.unstubAllEnvs();
+    expect(res.body.artigos[0].resumo).toBeNull();
+  });
+
+  it('ignora artigo sem data e só filtra por tema o que foi classificado', async () => {
+    criarArtigo({ link: 'sem-data', data_publicacao: null });
+    criarArtigo({ link: 'sem-tema', titulo: 'Receita de bolo', conteudo: '' });
+    expect((await digest({ data })).body.artigos).toMatchObject([{ link: 'sem-tema', tema: null }]);
+    expect((await digest({ data, tema: 'outros' })).body.artigos).toEqual([]);
+
+    await request(app).post('/classificar');
+    expect((await digest({ data, tema: 'outros' })).body.artigos).toHaveLength(1);
+  });
+
+  it('funciona de ponta a ponta: importar, classificar e gerar o digest', async () => {
+    const feeds = await servirFeeds({ '/a': rss('Fonte A', [1, 2]) });
+    await request(app).post('/feeds/importar').send({ url: feeds.url('/a') });
+    await request(app).post('/classificar');
+    const { body } = await digest({ data });
+    feeds.fechar();
+    expect(body.artigos).toHaveLength(2);
+    expect(body.artigos[0]).toMatchObject({ fonte: 'Fonte A', resumo: 'Resumo simulado.' });
+  });
+
+  it.each([
+    {},
+    { data: '19/08/2026' },
+    { data: '2026-02-30' },
+    { data: [data, data] },
+    { data, tema: '' },
+    { data, tema: 'moda' },
+    { data, x: '1' },
+  ])('responde 422 para %o', async (query) => {
+    const res = await digest(query);
+    expect(res.status).toBe(422);
+    expect(res.body.erro).toEqual(expect.any(String));
+  });
 });
