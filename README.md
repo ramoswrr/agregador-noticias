@@ -22,17 +22,16 @@ Gemini (`@google/genai`), Chart.js e Vitest.
 ### 1. Pré-requisitos
 
 - [Node.js](https://nodejs.org) 20.12 ou mais recente (20.19+ para rodar os testes)
-- [Git](https://git-scm.com) e, de preferência, o [GitHub CLI](https://cli.github.com)
+- [Git](https://git-scm.com)
 - Uma chave da API do Gemini, criada no [Google AI Studio](https://aistudio.google.com)
   (só é necessária para os resumos e o digest)
 
 ### 2. Baixar o projeto
 
-O repositório é privado, então é preciso entrar na conta que tem acesso:
+O repositório é público, então não é preciso fazer login:
 
 ```powershell
-gh auth login
-gh repo clone ramoswrr/agregador-noticias
+git clone https://github.com/ramoswrr/agregador-noticias.git
 cd agregador-noticias
 ```
 
