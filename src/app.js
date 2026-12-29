@@ -1,0 +1,36 @@
+import express from 'express';
+import { HttpError, NotFoundError, ValidationError } from './errors.js';
+import { artigosRouter } from './routes/artigos.js';
+import { feedsRouter } from './routes/feeds.js';
+
+export const app = express();
+
+app.use(express.json());
+
+// As rotas das specs entram aqui, antes do 404.
+app.use('/feeds', feedsRouter);
+app.use('/artigos', artigosRouter);
+
+app.use(() => {
+  throw new NotFoundError();
+});
+
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+
+  // JSON malformado no corpo é um erro de validação (422, não o 400 padrão).
+  const erro =
+    err.type === 'entity.parse.failed' ? new ValidationError('JSON inválido') : err;
+
+  if (erro instanceof HttpError) {
+    return res.status(erro.status).json({ erro: erro.message });
+  }
+
+  // Outros erros do body-parser (ex.: 413) mantêm o status original.
+  if (erro.expose) {
+    return res.status(erro.status).json({ erro: erro.message });
+  }
+
+  console.error(erro);
+  res.status(500).json({ erro: 'Erro interno do servidor' });
+});

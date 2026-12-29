@@ -1,0 +1,23 @@
+{
+  "name": "agregador-noticias",
+  "version": "0.1.0",
+  "description": "API agregadora de notícias com resumo por IA",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "@google/genai": "^2.32.0",
+    "better-sqlite3": "^12.11.1",
+    "express": "^5.3.0",
+    "rss-parser": "^3.13.0"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.11.1": true
+  }
+}
