@@ -125,7 +125,10 @@ noticias.db     # banco local, criado na inicialização (fora do git)
 - O período inclui as duas datas e exclui artigos sem data.
 - 422 para tema fora da lista, data inválida, período invertido, valor vazio ou
   repetido e parâmetro desconhecido.
-- SQL sempre com parâmetros vinculados.
+- SQL sempre com parâmetros vinculados. O único trecho interpolado é o `WHERE`,
+  montado com as condições fixas de `CONDICOES` (`src/db/artigos.js`); valores do
+  usuário nunca entram no texto do SQL.
+- `POST /classificar` retorna `{ "classificados": <n> }`.
 
 ## Pendências
 
