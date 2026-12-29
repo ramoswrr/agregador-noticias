@@ -1,7 +1,7 @@
 import Parser from 'rss-parser';
 import { ValidationError } from '../errors.js';
 
-const parser = new Parser({ timeout: 10_000 });
+const parser = new Parser();
 
 const texto = (valor) => (typeof valor === 'string' ? valor.trim() : '');
 
@@ -27,13 +27,39 @@ function paraArtigo(item, fonte) {
   };
 }
 
+// Usa a codificação do cabeçalho HTTP ou da declaração XML; o padrão é UTF-8.
+function decodificar(bytes, contentType) {
+  const inicio = new TextDecoder('latin1').decode(bytes.slice(0, 200));
+  const charset =
+    contentType?.match(/charset=["']?([\w-]+)/i)?.[1] ??
+    inicio.match(/encoding=["']([\w-]+)["']/i)?.[1];
+
+  try {
+    return new TextDecoder(charset ?? 'utf-8').decode(bytes);
+  } catch {
+    return new TextDecoder().decode(bytes); // codificação desconhecida
+  }
+}
+
+// O download é feito com fetch, que descompacta gzip (o rss-parser não faz isso).
+async function baixar(endereco) {
+  const res = await fetch(endereco, {
+    headers: { 'User-Agent': 'agregador-noticias/0.1' },
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return decodificar(await res.arrayBuffer(), res.headers.get('content-type'));
+}
+
 export async function buscarArtigos(url) {
   const endereco = validarUrl(url);
 
   let feed;
   try {
-    feed = await parser.parseURL(endereco.href);
-  } catch {
+    feed = await parser.parseString(await baixar(endereco));
+  } catch (erro) {
+    const motivo = erro.cause?.message ?? erro.message;
+    console.warn(`Falha ao ler o feed ${endereco.origin}${endereco.pathname}: ${motivo}`);
     throw new ValidationError('Não foi possível ler um feed RSS válido nesse endereço');
   }
 
