@@ -37,6 +37,9 @@ export function initDb() {
   if (!colunas.has('resumo')) {
     db.exec('ALTER TABLE artigo ADD COLUMN resumo TEXT');
   }
+  if (!colunas.has('tema')) {
+    db.exec('ALTER TABLE artigo ADD COLUMN tema TEXT');
+  }
   return db;
 }
 

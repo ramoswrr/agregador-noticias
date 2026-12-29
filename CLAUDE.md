@@ -105,6 +105,28 @@ noticias.db     # banco local, criado na inicialização (fora do git)
 - Para simular a IA sem gastar cota, apontar `GOOGLE_GEMINI_BASE_URL` para um
   servidor local, com uma chave falsa.
 
+### Classificação por tema (Aula 4)
+
+- Por **palavras-chave**, sem chamada de IA: custo zero, mesmo resultado a cada
+  execução e testável sem simulação.
+- Temas: `tecnologia`, `economia`, `esportes`, `politica`, `mundo` e `outros`
+  (quando nenhuma palavra casar, para nenhum artigo ficar sem tema).
+- Comparação por palavra inteira, sem diferenciar maiúsculas nem acentos. O título
+  vale 2 pontos e o conteúdo 1; no empate, vale a ordem da lista de temas.
+- As palavras ficam em `src/services/temas.js`.
+- `POST /classificar` só classifica artigos sem tema; mudar as palavras não
+  reclassifica os antigos.
+
+### Filtros de `GET /artigos` (Aula 4)
+
+- `tema`, `fonte`, `data_inicio` e `data_fim`, opcionais e combinados por E.
+- `fonte` é o nome da fonte, sem diferenciar maiúsculas em letras sem acento; fonte
+  desconhecida retorna lista vazia.
+- O período inclui as duas datas e exclui artigos sem data.
+- 422 para tema fora da lista, data inválida, período invertido, valor vazio ou
+  repetido e parâmetro desconhecido.
+- SQL sempre com parâmetros vinculados.
+
 ## Pendências
 
 - Antes do deploy, bloquear endereços internos (ex.: `localhost`) como fonte.

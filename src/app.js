@@ -2,6 +2,7 @@ import express from 'express';
 import { HttpError, NotFoundError, ValidationError } from './errors.js';
 import { artigosRouter } from './routes/artigos.js';
 import { atualizarRouter } from './routes/atualizar.js';
+import { classificarRouter } from './routes/classificar.js';
 import { feedsRouter } from './routes/feeds.js';
 import { fontesRouter } from './routes/fontes.js';
 
@@ -14,6 +15,7 @@ app.use('/feeds', feedsRouter);
 app.use('/artigos', artigosRouter);
 app.use('/fontes', fontesRouter);
 app.use('/atualizar', atualizarRouter);
+app.use('/classificar', classificarRouter);
 
 app.use(() => {
   throw new NotFoundError();

@@ -25,15 +25,37 @@ export function inserirArtigos(artigos, fonteId = null) {
   })(artigos);
 }
 
+// Condições fixas no código; os valores entram sempre como parâmetros vinculados.
+const CONDICOES = {
+  tema: 'tema = @tema',
+  fonte: 'fonte = @fonte COLLATE NOCASE',
+  data_inicio: 'data_publicacao >= @data_inicio',
+  data_fim: 'data_publicacao <= @data_fim',
+};
+
 // Mais recentes primeiro; artigos sem data ficam no fim.
-export function listarArtigos() {
+export function listarArtigos(filtros = {}) {
+  const condicoes = Object.keys(filtros).map((nome) => CONDICOES[nome]);
+  const where = condicoes.length ? `WHERE ${condicoes.join(' AND ')}` : '';
+
   return getDb()
     .prepare(
-      `SELECT id, titulo, link, data_publicacao, fonte, conteudo, fonte_id, resumo
+      `SELECT id, titulo, link, data_publicacao, fonte, conteudo, fonte_id, resumo, tema
          FROM artigo
+         ${where}
         ORDER BY data_publicacao DESC, id DESC`,
     )
-    .all();
+    .all(filtros);
+}
+
+export function listarSemTema() {
+  return getDb().prepare('SELECT id, titulo, conteudo FROM artigo WHERE tema IS NULL').all();
+}
+
+export function salvarTemas(artigos) {
+  const db = getDb();
+  const update = db.prepare('UPDATE artigo SET tema = @tema WHERE id = @id');
+  db.transaction((lista) => lista.forEach((artigo) => update.run(artigo)))(artigos);
 }
 
 export function buscarArtigo(id) {
