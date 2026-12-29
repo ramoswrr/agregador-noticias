@@ -177,14 +177,39 @@ noticias.db     # banco local, criado na inicialização (fora do git)
 
 ### Deploy
 
-- Usar o `Dockerfile`, em uma hospedagem com HTTPS e disco persistente montado em
-  `/app/data`.
-- No cofre da hospedagem: `GEMINI_API_KEY` (chave nova, diferente da local) e
-  `APP_TOKEN` (longa). `PORT` e `DB_PATH` são opcionais.
+Usar o `Dockerfile` em uma hospedagem com HTTPS e disco persistente em `/app/data`
+(sem o disco, os dados somem a cada reinício).
+
+Variáveis de ambiente, cadastradas no cofre da hospedagem e nunca no código:
+
+| Variável | Obrigatória | Para quê |
+|---|---|---|
+| `GEMINI_API_KEY` | para resumo e digest | chave nova, diferente da local |
+| `APP_TOKEN` | sim (sem ela o servidor não sobe) | senha longa e aleatória |
+| `PORT` | não (3000) | em geral definida pela hospedagem |
+| `DB_PATH` | não (`/app/data/noticias.db`) | arquivo do banco |
+| `GEMINI_MODEL` | não | troca o modelo |
+
+Não definir em produção `PERMITIR_REDE_INTERNA` nem `GOOGLE_API_KEY`.
+
+Gerar uma senha: `node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"`
+
+Testar a imagem na própria máquina (as variáveis em `.env.production`, fora do Git):
+
+```powershell
+docker build -t agregador-noticias .
+docker run -d --name agregador --env-file .env.production -p 127.0.0.1:3000:3000 -v agregador-dados:/app/data agregador-noticias
+docker logs agregador
+```
+
+Depois de publicar, o banco começa vazio: cadastrar fontes (`POST /fontes`), chamar
+`POST /atualizar` e `POST /classificar`, sempre com `Authorization: Bearer <APP_TOKEN>`.
+A atualização não é automática.
 
 ## Pendências
 
-- Publicar o app e conferir o acesso de fora da máquina local.
+- Publicar o app e conferir o acesso de fora da máquina local. A imagem Docker já foi
+  construída e testada localmente.
 - Trocar a chave do Gemini que esteve em `docs/` e apagar aquele arquivo.
 - Sem limite de tentativas de senha; o bloqueio de rede não cobre troca de DNS entre
   a conferência e o download.
