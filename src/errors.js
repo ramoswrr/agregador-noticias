@@ -11,6 +11,12 @@ export class ValidationError extends HttpError {
   }
 }
 
+export class AiError extends HttpError {
+  constructor(message = 'Não foi possível gerar o resumo agora. Tente novamente.') {
+    super(502, message);
+  }
+}
+
 export class NotFoundError extends HttpError {
   constructor(message = 'Recurso não encontrado') {
     super(404, message);

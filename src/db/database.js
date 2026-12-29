@@ -27,12 +27,15 @@ export function initDb() {
     )
   `);
 
-  // Bancos criados na Aula 1 não têm a coluna: acrescenta sem perder os artigos.
-  const colunas = db.pragma('table_info(artigo)');
-  if (!colunas.some((coluna) => coluna.name === 'fonte_id')) {
+  // Bancos de aulas anteriores não têm estas colunas: acrescenta sem perder dados.
+  const colunas = new Set(db.pragma('table_info(artigo)').map((coluna) => coluna.name));
+  if (!colunas.has('fonte_id')) {
     db.exec(
       'ALTER TABLE artigo ADD COLUMN fonte_id INTEGER REFERENCES fonte(id) ON DELETE SET NULL',
     );
+  }
+  if (!colunas.has('resumo')) {
+    db.exec('ALTER TABLE artigo ADD COLUMN resumo TEXT');
   }
   return db;
 }

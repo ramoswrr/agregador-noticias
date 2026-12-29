@@ -45,4 +45,5 @@
 **Fora de escopo:** categorização, digest, filtros.
 
 <!-- Original: **Restrições técnicas:** usar o SDK `@anthropic-ai/sdk` (Messages API); chave por `ANTHROPIC_API_KEY`; escolher um modelo econômico (ex.: Claude Haiku) e registrar no `CLAUDE.md`; prompt de resumo curto e objetivo; limitar tamanho do conteúdo enviado para controlar custo/latência. -->
-**Restrições técnicas:** usar o SDK `@google/genai` 2.x (Interactions API); chave por `GEMINI_API_KEY`; escolher um modelo econômico (`gemini-4-hydrogen`) e registrar no `CLAUDE.md`; prompt de resumo curto e objetivo; limitar tamanho do conteúdo enviado para controlar custo/latência.
+<!-- Modelo anterior, trocado por ser lento demais: **Restrições técnicas:** usar o SDK `@google/genai` 2.x (Interactions API); chave por `GEMINI_API_KEY`; escolher um modelo econômico (`gemini-4-hydrogen`) e registrar no `CLAUDE.md`; prompt de resumo curto e objetivo; limitar tamanho do conteúdo enviado para controlar custo/latência. -->
+**Restrições técnicas:** usar o SDK `@google/genai` 2.x (Interactions API); chave por `GEMINI_API_KEY`; escolher um modelo econômico (`gemini-3.5-flash-lite`) e registrar no `CLAUDE.md`; prompt de resumo curto e objetivo; limitar tamanho do conteúdo enviado para controlar custo/latência.

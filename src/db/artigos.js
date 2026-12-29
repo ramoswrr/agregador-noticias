@@ -29,9 +29,19 @@ export function inserirArtigos(artigos, fonteId = null) {
 export function listarArtigos() {
   return getDb()
     .prepare(
-      `SELECT id, titulo, link, data_publicacao, fonte, conteudo, fonte_id
+      `SELECT id, titulo, link, data_publicacao, fonte, conteudo, fonte_id, resumo
          FROM artigo
         ORDER BY data_publicacao DESC, id DESC`,
     )
     .all();
+}
+
+export function buscarArtigo(id) {
+  return getDb()
+    .prepare('SELECT id, titulo, conteudo, resumo FROM artigo WHERE id = ?')
+    .get(id);
+}
+
+export function salvarResumo(id, resumo) {
+  getDb().prepare('UPDATE artigo SET resumo = ? WHERE id = ?').run(resumo, id);
 }

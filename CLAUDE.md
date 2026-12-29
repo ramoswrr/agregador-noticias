@@ -11,7 +11,7 @@ implemente apenas o que a spec atual pedir.
 - SQLite via `better-sqlite3` 12 (a versão 13 exige Node 22+)
 - `rss-parser`
 - SDK do Gemini para JS (`@google/genai` 2.x; a versão 3 exige Node 22+)
-- Modelo: `gemini-4-hydrogen` (Interactions API, nível gratuito)
+- Modelo: `gemini-3.5-flash-lite` (Interactions API, nível gratuito)
 
 > **Observação:** trocamos a API do Claude (`@anthropic-ai/sdk`,
 > `ANTHROPIC_API_KEY`) pela API do Gemini.
@@ -35,7 +35,7 @@ src/
   server.js     # inicializa o banco e sobe o servidor
   app.js        # app Express, 404 e tratamento de erros
   env.js        # carrega o .env
-  errors.js     # ValidationError (422) e NotFoundError (404)
+  errors.js     # ValidationError (422), NotFoundError (404) e AiError (502)
   db/           # acesso a dados
   routes/       # rotas da API
   services/     # RSS, resumo por IA e demais regras
@@ -78,6 +78,32 @@ noticias.db     # banco local, criado na inicialização (fora do git)
 - Artigo já salvo sem fonte é associado a ela na atualização, sem contar como novo.
 - `POST /feeds/importar` continua disponível e grava artigos sem `fonte_id`.
 - Colunas novas são acrescentadas na inicialização, sem apagar dados.
+
+### Resumo por IA (Aula 3)
+
+- Sob demanda, em `GET /artigos/:id/resumo`; nada é resumido na importação.
+- Modelo `gemini-3.5-flash-lite` por padrão, trocável pela variável `GEMINI_MODEL`.
+  Substituiu o `gemini-4-hydrogen`, que levou 74 s em uma chamada medida, acima do
+  limite de 20 s; o `flash-lite` levou 1,2 s com o mesmo artigo.
+- Chamada com `thinking_level: 'low'`, `max_output_tokens: 1024` (inclui os tokens
+  de raciocínio) e `store: false`.
+- Envio limitado ao título e aos primeiros 4.000 caracteres do conteúdo.
+- Prompt: resumo em português, 2 a 3 frases, sem inventar fatos; o texto do artigo
+  é tratado como dado, nunca como instrução.
+- Cache na coluna `artigo.resumo`. Grava só se `status` for `completed` e o texto
+  não for vazio.
+- Falha (erro, tempo limite de 20 s, resposta incompleta ou chave ausente): HTTP 502
+  com `{ "erro": "<mensagem>" }`, sem gravar nada; no máximo 1 nova tentativa.
+- Pedidos simultâneos do mesmo artigo compartilham uma única chamada.
+- No nível gratuito o Google usa o conteúdo enviado para melhorar os produtos:
+  enviar apenas texto público de notícias, nunca dados pessoais.
+
+- Resposta de sucesso: `{ "id": <n>, "resumo": "<texto>" }`. Id inexistente ou não
+  numérico retorna 404. `GET /artigos` inclui `resumo` (`null` até ser gerado).
+- A chave vem só de `GEMINI_API_KEY` (lida em `src/services/gemini.js`); ela
+  substituiu a `ANTHROPIC_API_KEY`. Sem a chave, o servidor sobe e só o resumo falha.
+- Para simular a IA sem gastar cota, apontar `GOOGLE_GEMINI_BASE_URL` para um
+  servidor local, com uma chave falsa.
 
 ## Pendências
 
