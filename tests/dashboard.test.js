@@ -2,6 +2,7 @@ import request from 'supertest';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { app } from '../src/app.js';
 import { enderecoInterno } from '../src/services/rede.js';
+import { TEMAS, classificar } from '../src/services/temas.js';
 import { criarArtigo, limparBanco, prepararBanco, rss, servirFeeds } from './apoio.js';
 
 beforeAll(prepararBanco);
@@ -43,6 +44,24 @@ describe('gráfico', () => {
     expect(src).toMatch(/chart\.js@\d+\.\d+\.\d+\//);
     expect(res.text).toMatch(/integrity="sha384-[A-Za-z0-9+/=]{64}"/);
     expect(res.headers['content-security-policy']).toContain(`script-src 'self' ${src};`);
+  });
+});
+
+describe('temas', () => {
+  it.each([
+    ['Nova espécie de macaco é descoberta', 'ciencia'],
+    ['O que comer para combater a ressaca', 'saude'],
+    ['As melhores séries de TV do ano', 'cultura'],
+    ['Incêndio em lar de idosos', 'sociedade'],
+    ['Fotógrafo flagra tubarão na bolsa de sereia', 'outros'],
+  ])('classifica "%s" como %s', (titulo, tema) => {
+    expect(classificar({ titulo, conteudo: '' })).toBe(tema);
+  });
+
+  it('o gráfico lista os mesmos temas do classificador', async () => {
+    const { text } = await request(app).get('/dashboard.js');
+    const lista = text.match(/const TEMAS = \[([^\]]+)\]/)[1];
+    expect([...lista.matchAll(/'([^']+)'/g)].map((m) => m[1])).toEqual([...TEMAS, 'sem tema']);
   });
 });
 

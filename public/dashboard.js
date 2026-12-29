@@ -82,7 +82,11 @@ function preencher(lista, itens, vazio) {
   $(lista).replaceChildren(...(itens.length ? itens : [elemento('li', vazio)]));
 }
 
-const TEMAS = ['tecnologia', 'economia', 'esportes', 'politica', 'mundo', 'outros', 'sem tema'];
+// Mesma ordem de src/services/temas.js, mais os artigos ainda não classificados.
+const TEMAS = [
+  'tecnologia', 'economia', 'esportes', 'politica', 'ciencia', 'saude', 'cultura', 'sociedade',
+  'mundo', 'outros', 'sem tema',
+];
 let grafico;
 
 // Contado no navegador a partir da lista já carregada, sem nova chamada ao servidor.

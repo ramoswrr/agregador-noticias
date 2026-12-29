@@ -9,6 +9,6 @@ small { display: block; color: #666; }
 button { margin: 0.25rem 0.5rem 0 0; cursor: pointer; }
 .resumo { margin: 0.5rem 0 0; }
 #aviso { color: #a00; min-height: 1.5rem; }
-.grafico { position: relative; height: 15rem; }
+.grafico { position: relative; height: 21rem; }
 .grafico[hidden] { display: none; }
 th, td { text-align: left; padding: 0.1rem 1.5rem 0.1rem 0; }

@@ -8,9 +8,10 @@ const PALAVRAS = {
     'digital', 'startup',
   ],
   economia: [
-    'economia', 'economico', 'inflacao', 'juros', 'pib', 'dolar', 'bolsa', 'mercado', 'banco',
+    'economia', 'economico', 'inflacao', 'juros', 'pib', 'dolar', 'bolsa de valores', 'mercado', 'banco',
     'imposto', 'impostos', 'salario', 'emprego', 'desemprego', 'empresa', 'empresas', 'precos',
     'investimento', 'tarifa', 'tarifas', 'exportacoes', 'petroleo', 'orcamento', 'divida',
+    'dividas', 'agronegocio', 'recuperacao judicial',
   ],
   esportes: [
     'esporte', 'esportes', 'futebol', 'gol', 'copa', 'campeonato', 'selecao', 'jogador',
@@ -22,10 +23,29 @@ const PALAVRAS = {
     'deputado', 'senador', 'ministro', 'stf', 'eleicao', 'eleicoes', 'partido', 'lula',
     'bolsonaro', 'prefeito', 'governador', 'projeto de lei',
   ],
+  ciencia: [
+    'ciencia', 'cientista', 'cientistas', 'cientifico', 'pesquisadores', 'especie', 'especies',
+    'evolucao', 'natureza', 'animais', 'fossil', 'matematica', 'fisica', 'astronomia', 'planeta',
+    'espaco', 'nasa', 'universo', 'clima', 'aquecimento global',
+  ],
+  saude: [
+    'saude', 'doenca', 'doencas', 'medico', 'medicos', 'hospital', 'vacina', 'virus', 'cancer',
+    'tratamento', 'sintomas', 'alimentacao', 'dieta', 'ressaca', 'saude mental', 'sus', 'anvisa',
+  ],
+  cultura: [
+    'cultura', 'filme', 'filmes', 'cinema', 'serie', 'series', 'tv', 'musica', 'cantor',
+    'cantora', 'show', 'livro', 'livros', 'escritor', 'arte', 'artista', 'teatro', 'museu',
+    'festival', 'oscar', 'novela',
+  ],
+  sociedade: [
+    'sociedade', 'familia', 'natal', 'igualdade de genero', 'mulheres', 'licenca paternidade',
+    'direitos humanos', 'educacao', 'escola', 'igreja', 'religiao', 'cnbb', 'padres', 'bispo',
+    'idosos', 'incendio', 'tragedia', 'violencia', 'policia', 'crime',
+  ],
   mundo: [
     'mundo', 'eua', 'estados unidos', 'trump', 'china', 'russia', 'ucrania', 'europa', 'israel',
     'gaza', 'ira', 'argentina', 'venezuela', 'cuba', 'onu', 'guerra', 'internacional',
-    'papa', 'otan',
+    'papa', 'otan', 'cubanos', 'iranianos', 'cisjordania',
   ],
 };
 

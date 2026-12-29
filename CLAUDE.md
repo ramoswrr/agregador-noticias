@@ -112,8 +112,10 @@ noticias.db     # banco local, criado na inicialização (fora do git)
 
 - Por **palavras-chave**, sem chamada de IA: custo zero, mesmo resultado a cada
   execução e testável sem simulação.
-- Temas: `tecnologia`, `economia`, `esportes`, `politica`, `mundo` e `outros`
-  (quando nenhuma palavra casar, para nenhum artigo ficar sem tema).
+- Temas, na ordem de desempate: `tecnologia`, `economia`, `esportes`, `politica`,
+  `ciencia`, `saude`, `cultura`, `sociedade`, `mundo` e `outros` (quando nenhuma
+  palavra casar, para nenhum artigo ficar sem tema). Ao mudar a lista, atualizar
+  também `TEMAS` em `public/dashboard.js`.
 - Comparação por palavra inteira, sem diferenciar maiúsculas nem acentos. O título
   vale 2 pontos e o conteúdo 1; no empate, vale a ordem da lista de temas.
 - As palavras ficam em `src/services/temas.js`.
