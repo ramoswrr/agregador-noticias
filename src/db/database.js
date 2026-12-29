@@ -1,8 +1,10 @@
 import Database from 'better-sqlite3';
 import { fileURLToPath } from 'node:url';
 
-// Caminho fixo na raiz do projeto, independente de onde o servidor é iniciado.
-export const DB_PATH = fileURLToPath(new URL('../../noticias.db', import.meta.url));
+// Fica na raiz do projeto, independente de onde o servidor é iniciado.
+// A variável DB_PATH permite usar outro arquivo (os testes usam um temporário).
+export const DB_PATH =
+  process.env.DB_PATH || fileURLToPath(new URL('../../noticias.db', import.meta.url));
 
 let db;
 

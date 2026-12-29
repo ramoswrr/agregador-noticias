@@ -24,6 +24,7 @@ No PowerShell, na raiz do projeto:
 npm install
 Copy-Item .env.example .env              # só na primeira vez; depois preencha a chave
 npm run dev                              # ou: npm start
+npm test                                 # testes (exige Node 20.19+)
 ```
 
 Servidor em http://localhost:3000 (porta configurável pela variável `PORT`).
@@ -39,6 +40,7 @@ src/
   db/           # acesso a dados
   routes/       # rotas da API
   services/     # RSS, resumo por IA e demais regras
+tests/          # testes (Vitest e supertest)
 specs/          # specs das features
 docs/           # material de apoio
 noticias.db     # banco local, criado na inicialização (fora do git)
@@ -129,6 +131,24 @@ noticias.db     # banco local, criado na inicialização (fora do git)
   montado com as condições fixas de `CONDICOES` (`src/db/artigos.js`); valores do
   usuário nunca entram no texto do SQL.
 - `POST /classificar` retorna `{ "classificados": <n> }`.
+
+### Digest (Aula 5)
+
+- `GET /digest?data=YYYY-MM-DD[&tema=]`; `data` é obrigatória.
+- O dia segue `data_publicacao` (UTC). Dia sem artigos retorna lista vazia.
+- Resumos que faltam são gerados na hora, 3 por vez, no máximo 20 por chamada.
+  Os demais, e os que falharem, vêm com `resumo: null`.
+
+### Testes (Aula 5)
+
+- `npm test` roda o Vitest 4.1.12+ (o 5 exige Node 22.12+; versões anteriores à
+  4.1.12 têm vulnerabilidades conhecidas) com supertest.
+- O SDK `@google/genai` é sempre simulado (`tests/setup.js`); os feeds são servidos
+  localmente e o banco é temporário (variável `DB_PATH`). Nunca chamar a API real.
+- Estratégia de mock: `vi.mock('@google/genai')` troca o cliente, e cada teste
+  controla a resposta por `globalThis.iaFalsa` (sucesso por padrão; usar
+  `mockRejectedValueOnce` ou `mockImplementationOnce` para simular falhas).
+- Cada arquivo `tests/*.test.js` usa seu próprio banco; utilitários em `tests/apoio.js`.
 
 ## Pendências
 

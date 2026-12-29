@@ -3,6 +3,7 @@ import { HttpError, NotFoundError, ValidationError } from './errors.js';
 import { artigosRouter } from './routes/artigos.js';
 import { atualizarRouter } from './routes/atualizar.js';
 import { classificarRouter } from './routes/classificar.js';
+import { digestRouter } from './routes/digest.js';
 import { feedsRouter } from './routes/feeds.js';
 import { fontesRouter } from './routes/fontes.js';
 
@@ -16,6 +17,7 @@ app.use('/artigos', artigosRouter);
 app.use('/fontes', fontesRouter);
 app.use('/atualizar', atualizarRouter);
 app.use('/classificar', classificarRouter);
+app.use('/digest', digestRouter);
 
 app.use(() => {
   throw new NotFoundError();
