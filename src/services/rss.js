@@ -5,7 +5,7 @@ const parser = new Parser();
 
 const texto = (valor) => (typeof valor === 'string' ? valor.trim() : '');
 
-function validarUrl(url) {
+export function validarUrl(url) {
   if (!texto(url)) throw new ValidationError('O campo "url" é obrigatório');
 
   const endereco = url.trim();
@@ -51,14 +51,16 @@ async function baixar(endereco) {
   return decodificar(await res.arrayBuffer(), res.headers.get('content-type'));
 }
 
-export async function buscarArtigos(url) {
+// Lê o feed e retorna o endereço normalizado, o nome e os artigos.
+export async function buscarFeed(url) {
   const endereco = validarUrl(url);
 
   let feed;
   try {
     feed = await parser.parseString(await baixar(endereco));
   } catch (erro) {
-    const motivo = erro.cause?.message ?? erro.message;
+    // Em conexão recusada a mensagem da causa vem vazia; o código identifica o erro.
+    const motivo = erro.cause?.message || erro.cause?.code || erro.message;
     console.warn(`Falha ao ler o feed ${endereco.origin}${endereco.pathname}: ${motivo}`);
     throw new ValidationError('Não foi possível ler um feed RSS válido nesse endereço');
   }
@@ -66,8 +68,10 @@ export async function buscarArtigos(url) {
   const fonte = texto(feed.title) || endereco.hostname;
 
   // Invertido para que, na mesma data, a ordem do feed seja preservada na listagem.
-  return feed.items
+  const artigos = feed.items
     .map((item) => paraArtigo(item, fonte))
     .filter((artigo) => artigo.link)
     .reverse();
+
+  return { url: endereco.href, nome: fonte, artigos };
 }

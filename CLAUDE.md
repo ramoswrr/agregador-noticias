@@ -55,3 +55,30 @@ noticias.db     # banco local, criado na inicialização (fora do git)
   registrar em log o `.env` nem a chave. Ver `docs/decisao-chave-api.md`.
 - Banco SQLite em arquivo local (`noticias.db`), criado na inicialização.
 - Código organizado em módulos: rotas, serviços e acesso a dados.
+
+## Decisões
+
+### Leitura de feeds (Aula 1)
+
+- O feed é baixado com `fetch` (descompacta gzip), limite de 10 s, e só depois
+  interpretado pelo `rss-parser`. Não usar `parser.parseURL`.
+- Só `http` e `https`. URL inválida, fora do ar ou não-RSS retorna 422.
+- `data_publicacao` é gravada a partir do horário UTC; item sem data fica `null`,
+  no fim da lista. Item sem `link` é ignorado.
+
+### Fontes e atualização (Aula 2)
+
+- Nome da fonte: título do feed; sem título, o domínio da URL.
+- A URL é gravada normalizada, e é por ela que se detecta duplicata (422).
+- `POST /fontes` interpreta o feed antes de salvar e não importa artigos; a
+  importação é feita por `POST /atualizar`.
+- `POST /atualizar` lê as fontes em paralelo. Um erro em uma fonte é registrado no
+  log e não interrompe as demais.
+- `DELETE /fontes/:id` retorna 204. Os artigos são mantidos, com `fonte_id` `null`.
+- Artigo já salvo sem fonte é associado a ela na atualização, sem contar como novo.
+- `POST /feeds/importar` continua disponível e grava artigos sem `fonte_id`.
+- Colunas novas são acrescentadas na inicialização, sem apagar dados.
+
+## Pendências
+
+- Antes do deploy, bloquear endereços internos (ex.: `localhost`) como fonte.

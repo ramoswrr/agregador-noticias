@@ -1,7 +1,9 @@
 import express from 'express';
 import { HttpError, NotFoundError, ValidationError } from './errors.js';
 import { artigosRouter } from './routes/artigos.js';
+import { atualizarRouter } from './routes/atualizar.js';
 import { feedsRouter } from './routes/feeds.js';
+import { fontesRouter } from './routes/fontes.js';
 
 export const app = express();
 
@@ -10,6 +12,8 @@ app.use(express.json());
 // As rotas das specs entram aqui, antes do 404.
 app.use('/feeds', feedsRouter);
 app.use('/artigos', artigosRouter);
+app.use('/fontes', fontesRouter);
+app.use('/atualizar', atualizarRouter);
 
 app.use(() => {
   throw new NotFoundError();
