@@ -31,6 +31,7 @@ const CONDICOES = {
   fonte: 'fonte = @fonte COLLATE NOCASE',
   data_inicio: 'data_publicacao >= @data_inicio',
   data_fim: 'data_publicacao <= @data_fim',
+  favorito: 'favorito = @favorito',
 };
 
 // Mais recentes primeiro; artigos sem data ficam no fim.
@@ -40,12 +41,13 @@ export function listarArtigos(filtros = {}) {
 
   return getDb()
     .prepare(
-      `SELECT id, titulo, link, data_publicacao, fonte, conteudo, fonte_id, resumo, tema
+      `SELECT id, titulo, link, data_publicacao, fonte, conteudo, fonte_id, resumo, tema, favorito
          FROM artigo
          ${where}
         ORDER BY data_publicacao DESC, id DESC`,
     )
-    .all(filtros);
+    .all(filtros)
+    .map((artigo) => ({ ...artigo, favorito: Boolean(artigo.favorito) }));
 }
 
 export function listarSemTema() {
@@ -66,4 +68,10 @@ export function buscarArtigo(id) {
 
 export function salvarResumo(id, resumo) {
   getDb().prepare('UPDATE artigo SET resumo = ? WHERE id = ?').run(resumo, id);
+}
+
+// Retorna false se não existe artigo com esse id.
+export function marcarFavorito(id, favorito) {
+  const sql = 'UPDATE artigo SET favorito = ? WHERE id = ?';
+  return getDb().prepare(sql).run(favorito ? 1 : 0, id).changes > 0;
 }

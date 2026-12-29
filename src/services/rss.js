@@ -1,5 +1,6 @@
 import Parser from 'rss-parser';
 import { ValidationError } from '../errors.js';
+import { exigirEnderecoPublico } from './rede.js';
 
 const parser = new Parser();
 
@@ -42,11 +43,26 @@ function decodificar(bytes, contentType) {
 }
 
 // O download é feito com fetch, que descompacta gzip (o rss-parser não faz isso).
+// Os redirecionamentos são seguidos à mão para conferir cada destino.
 async function baixar(endereco) {
-  const res = await fetch(endereco, {
-    headers: { 'User-Agent': 'agregador-noticias/0.1' },
-    signal: AbortSignal.timeout(10_000),
-  });
+  const signal = AbortSignal.timeout(10_000);
+  let url = endereco;
+  let res;
+
+  for (let saltos = 0; ; saltos++) {
+    if (!['http:', 'https:'].includes(url.protocol)) throw new Error('protocolo não aceito');
+    await exigirEnderecoPublico(url);
+    res = await fetch(url, {
+      headers: { 'User-Agent': 'agregador-noticias/0.1' },
+      redirect: 'manual',
+      signal,
+    });
+
+    const destino = res.headers.get('location');
+    if (res.status < 300 || res.status >= 400 || !destino) break;
+    if (saltos === 5) throw new Error('redirecionamentos demais');
+    url = new URL(destino, url);
+  }
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return decodificar(await res.arrayBuffer(), res.headers.get('content-type'));
 }

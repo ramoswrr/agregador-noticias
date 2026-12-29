@@ -8,6 +8,9 @@ const pasta = mkdtempSync(join(tmpdir(), 'noticias-teste-'));
 process.env.DB_PATH = join(pasta, 'teste.db');
 process.env.GEMINI_API_KEY = 'chave-falsa';
 delete process.env.GEMINI_MODEL;
+delete process.env.APP_TOKEN;
+// Os feeds de teste são locais.
+process.env.PERMITIR_REDE_INTERNA = '1';
 
 // Rede externa bloqueada: os testes só acessam os servidores locais.
 const fetchOriginal = globalThis.fetch;

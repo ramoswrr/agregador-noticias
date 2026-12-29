@@ -42,6 +42,9 @@ export function initDb() {
   if (!colunas.has('tema')) {
     db.exec('ALTER TABLE artigo ADD COLUMN tema TEXT');
   }
+  if (!colunas.has('favorito')) {
+    db.exec('ALTER TABLE artigo ADD COLUMN favorito INTEGER NOT NULL DEFAULT 0');
+  }
   return db;
 }
 

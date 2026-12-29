@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agregador de Notícias</title>
+  <link rel="stylesheet" href="/estilo.css">
+  <!-- Versão fixa e hash: o navegador recusa o arquivo se o CDN o alterar. -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.4/dist/chart.umd.min.js"
+          integrity="sha384-QNblkbyxBIEDBeWMlGbRmPym07awAt0w3j/IL6gBfgQ85NJYarUUYonyyUpT8zPS"
+          crossorigin="anonymous" defer></script>
+  <script src="/dashboard.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Agregador de Notícias</h1>
+    <label>Data <input type="date" id="data"></label>
+    <label>Senha <input type="password" id="senha" autocomplete="current-password" placeholder="se houver"></label>
+    <button id="digest">Gerar digest</button>
+  </header>
+  <p id="aviso" role="status"></p>
+  <section>
+    <h2>Notícias por tema</h2>
+    <div class="grafico"><canvas id="grafico" role="img" aria-label="Quantidade de notícias por tema na data escolhida"></canvas></div>
+    <details>
+      <summary>Ver como tabela</summary>
+      <table>
+        <thead><tr><th>Tema</th><th>Notícias</th></tr></thead>
+        <tbody id="tabela"></tbody>
+      </table>
+    </details>
+  </section>
+  <main>
+    <section>
+      <h2>Notícias do dia</h2>
+      <ul id="noticias"></ul>
+    </section>
+    <section>
+      <h2>Favoritos</h2>
+      <ul id="favoritos"></ul>
+    </section>
+  </main>
+</body>
+</html>

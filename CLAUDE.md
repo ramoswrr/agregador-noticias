@@ -43,6 +43,7 @@ src/
 tests/          # testes (Vitest e supertest)
 specs/          # specs das features
 docs/           # material de apoio
+public/         # dashboard (HTML, CSS e JS)
 noticias.db     # banco local, criado na inicialização (fora do git)
 ```
 
@@ -156,6 +157,34 @@ noticias.db     # banco local, criado na inicialização (fora do git)
 - Os testes bloqueiam `fetch` fora de `127.0.0.1` e se recusam a apagar um banco
   que não esteja na pasta temporária.
 
+### Favoritos e dashboard (Aula 6)
+
+- `POST` e `DELETE /artigos/:id/favoritar`; `GET /favoritos`.
+- Dashboard em `/` e `/dashboard`. Abrir a página não chama a IA.
+- Texto de feed só via `textContent`; só links `http`/`https`; CSP `default-src 'self'`.
+- Gráfico de notícias por tema (Chart.js 4.6.4 via CDN, com `integrity`), contado no
+  navegador, com tabela equivalente. Ao trocar a versão, atualizar a URL em
+  `public/index.html` e `src/app.js` e recalcular o hash.
+
+### Senha e rede (Aula 6)
+
+- `APP_TOKEN` protege toda escrita, o resumo e o digest (`Authorization: Bearer`).
+  A leitura é aberta. Sem `APP_TOKEN` tudo é liberado, exceto em produção
+  (`NODE_ENV=production`), onde o servidor não sobe.
+- Rotas novas que usem a IA devem receber `exigirSenha`.
+- Feeds em endereços internos são bloqueados, inclusive por redirecionamento.
+  `PERMITIR_REDE_INTERNA=1` libera (usado só nos testes).
+
+### Deploy
+
+- Usar o `Dockerfile`, em uma hospedagem com HTTPS e disco persistente montado em
+  `/app/data`.
+- No cofre da hospedagem: `GEMINI_API_KEY` (chave nova, diferente da local) e
+  `APP_TOKEN` (longa). `PORT` e `DB_PATH` são opcionais.
+
 ## Pendências
 
-- Antes do deploy, bloquear endereços internos (ex.: `localhost`) como fonte.
+- Publicar o app e conferir o acesso de fora da máquina local.
+- Trocar a chave do Gemini que esteve em `docs/` e apagar aquele arquivo.
+- Sem limite de tentativas de senha; o bloqueio de rede não cobre troca de DNS entre
+  a conferência e o download.
